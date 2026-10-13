@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Keyboard Modqueue
 // @namespace    http://tampermonkey.net/
-// @version      2
+// @version      3
 // @description  Adds an entirely keyboard-based input to the moderation queue.
 // @author       commentary request
 // @match        *://127.0.0.1:3000/modqueue*
@@ -29,7 +29,7 @@ const KEY_REJECT_PQ = "1";
 const KEY_REJECT_BR = "2";
 const KEY_REJECT_MESSAGE = "3";
 const KEY_CHECK = ";";
-const KEY_OPEN = "o";
+const KEY_PREVIEW = "o";
 
 /////////////////////////////////////////////////////////////
 // CSS Styles
@@ -61,6 +61,26 @@ const CSS = `
     padding: 1rem;
     text-align: center;
 }
+
+#kmq-iframe-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#kmq-iframe {
+    width: 65vw;
+    height: 90vh;
+}
+
+#kmq-iframe-heading {
+    color: white;
+}
 `;
 
 /////////////////////////////////////////////////////////////
@@ -89,7 +109,13 @@ let state = {
     cursorPos: 0,
     selectedPreview: null,
     isOverlayOpen: false,
-    overlayCallback: null
+    overlayCallback: null,
+    isPreviewingPost: false,
+    previewIframe: {
+        iframe: null,
+        container: null,
+        heading: null
+    }
 };
 
 /////////////////////////////////////////////////////////////
@@ -126,6 +152,8 @@ function hidePreview()
 {
     state.selectedPreview.style.display = "none";
 }
+
+const buildPostUrl = id => `${window.location.protocol}//${window.location.host}/posts/${id}`;
 
 /////////////////////////////////////////////////////////////
 // Blacklist Toggle Handling
@@ -166,6 +194,41 @@ function destroyOverlay()
     state.isOverlayOpen = false;
     state.overlayCallback = null;
 }
+
+/////////////////////////////////////////////////////////////
+// Preview Iframe
+/////////////////////////////////////////////////////////////
+
+function closeIframe()
+{
+    state.isPreviewingPost = false;
+    state.previewIframe.container.style.display = "none";
+    state.previewIframe.iframe.src = "about:blank";
+}
+
+function openIframe()
+{
+    state.isPreviewingPost = true;
+    const postId = state.selectedPreview.dataset.id;
+    const url = buildPostUrl(postId);
+
+    state.previewIframe.iframe.src = url;
+    state.previewIframe.heading.innerText = `Preview: post #${postId} (${KEY_PREVIEW.toUpperCase()} to close)`;
+    state.previewIframe.container.style.display = "flex";
+
+    setupIframe();
+}
+
+function setupIframe()
+{
+    state.previewIframe.iframe.addEventListener("load", () => {
+        const iframeDoc = state.previewIframe.iframe.contentDocument || state.previewIframe.contentWindow.document;
+        iframeDoc.addEventListener("keydown", handleKeyIframe);
+        state.previewIframe.iframe.focus();
+    });
+}
+
+const isIframeFocused = () => document.activeElement == state.previewIframe.iframe;
 
 /////////////////////////////////////////////////////////////
 // Actions
@@ -328,6 +391,13 @@ function handleKeyReject(key)
 
 function handleKeyAction(key)
 {
+    if (state.isPreviewingPost) {
+        if (key == KEY_PREVIEW) {
+            closeIframe();
+        }
+        return;
+    }
+
     switch (key) {
         case KEY_CURSOR_LEFT:
             moveCursor(-1);
@@ -347,15 +417,26 @@ function handleKeyAction(key)
         case KEY_CHECK:
             checkSelected();
             break;
-        case KEY_OPEN:
-            openSelected();
+        case KEY_PREVIEW:
+            openIframe();
             break;
+    }
+}
+
+function handleKeyIframe(event)
+{
+    const tag = event.target?.tagName?.toLowerCase();
+    if (tag == "textarea" || tag == "input") return;
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+
+    if (event.key == KEY_PREVIEW) {
+        closeIframe();
     }
 }
 
 function handleKey(event)
 {
-    if (!anyVisiblePreviews()) return; // Prevent accidental actions on blacklisted/hidden posts
+    if (isIframeFocused() || !anyVisiblePreviews()) return; // Prevent accidental actions on blacklisted/hidden posts
     if (state.isOverlayOpen && state.overlayCallback) state.overlayCallback(event.key);
     else handleKeyAction(event.key);
 }
@@ -389,6 +470,24 @@ function initBlacklistEvent()
     observer.observe(element, {childList: true});
 }
 
+function initPreviewIframe()
+{
+    state.isPreviewingPost = false;
+
+    state.previewIframe.container = document.createElement("div");
+    state.previewIframe.container.id = "kmq-iframe-backdrop";
+
+    state.previewIframe.iframe = document.createElement("iframe");
+    state.previewIframe.iframe.id = "kmq-iframe";
+
+    state.previewIframe.heading = document.createElement("h5");
+
+    state.previewIframe.container.appendChild(state.previewIframe.heading);
+    state.previewIframe.container.appendChild(state.previewIframe.iframe);
+    state.previewIframe.container.style.display = "none";
+    document.body.appendChild(state.previewIframe.container);
+}
+
 /////////////////////////////////////////////////////////////
 // Main
 /////////////////////////////////////////////////////////////
@@ -400,5 +499,6 @@ function initBlacklistEvent()
     unbindShortcuts();
     initKeyboard();
     initBlacklistEvent();
+    initPreviewIframe();
     updateCursor();
 })();
