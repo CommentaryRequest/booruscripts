@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         mod queue utils
 // @namespace    http://tampermonkey.net/
-// @version      22
+// @version      23
 // @description  in the modqueue
 // @author       commentar reqeust
 // @match        *://*.donmai.us/modqueue*
@@ -391,6 +391,22 @@ function nwsHighlight()
 }
 
 //////////////////////////////////////////////////
+// highlihght pinterest source
+//////////////////////////////////////////////////
+
+function pinterestHighlight()
+{
+    iterate(p => {
+        const d = getBadgeContainer(p);
+        const source = p.querySelector('.flex-wrap.gap-2').querySelector("div").querySelector("a").href;
+        const hostname = new URL(source).hostname;
+        if (hostname == "www.pinterest.com") {
+            d.appendChild(createQueueBadge("bg:error-color", "pinterest_source"));
+        }
+    });
+}
+
+//////////////////////////////////////////////////
 // main
 //////////////////////////////////////////////////
 
@@ -408,6 +424,7 @@ function nwsHighlight()
         aiCheckButtonQueue();
         moreTagsHighlight();
         nwsHighlight();
+        pinterestHighlight();
         searchShortcut();
         mobileSearchMove();
         resolutionWarning();
