@@ -127,3 +127,9 @@ Shows the number of active uploads and deletion ratio of a user.
 Adds a link to copy the post ID of a post.
 
 * [Install](https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/copypostid.user.js)
+
+## [Wiki Card](https://github.com/CommentaryRequest/booruscripts/blob/main/wiki-card.user.js)
+
+Talulah's wiki card on upload page userscript, modified to be compatible with the CSP changes.
+
+* [Install](https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js)
