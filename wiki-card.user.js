@@ -4,7 +4,7 @@
 // @match       https://*.donmai.us/uploads/*
 // @exclude     https://*.donmai.us/uploads/
 // @grant       none
-// @version     1.1
+// @version     1.1.1
 // @author      -
 // @description 14/03/2023 21:41:21
 // ==/UserScript==
@@ -53,7 +53,7 @@ Alpine.data("wikiTags", () => ({
       if (!tag) return;
 
       this.$refs.currentTag.textContent =
-        decodeURIComponent(tag.replace("_", " "));
+        decodeURIComponent(tag.replaceAll("_", " "));
 
       this.$refs.currentTag.href =
         "/posts?tags=" + encodeURIComponent(tag);
