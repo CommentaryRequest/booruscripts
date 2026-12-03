@@ -58,7 +58,7 @@ Adds keyboard input for selecting, approving, skipping and rejecting posts in th
 Configure keyboard shortcuts at the top of the script.
 
 Default keybinds: A/D to move selection, K to approve, L to skip, ; to check (requires Mod Queue Utils), I to reject,
-O to open post in new tab.
+O to open post in a pop-up window.
 
 * [Install](https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/keyboardmodqueue.user.js)
 
