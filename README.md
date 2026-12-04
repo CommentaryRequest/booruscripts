@@ -133,3 +133,9 @@ Adds a link to copy the post ID of a post.
 Talulah's wiki card on upload page userscript, modified to be compatible with the CSP changes.
 
 * [Install](https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js)
+
+## [Fix Pixiv Logo](https://github.com/CommentaryRequest/booruscripts/blob/main/fixpixivlogo.user.js)
+
+Changes the Pixiv logo to its old version. ~~Stolen~~ adapted from hdk5's [userscript for Twitter/X logo](https://github.com/Kawakijin/danbooru.user.js/blob/master/dist/fix-twitter-logo.js).
+
+* [Install](https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/fixpixivlogo.js)
