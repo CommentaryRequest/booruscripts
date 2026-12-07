@@ -3,13 +3,14 @@
 // @namespace   Violentmonkey Scripts
 // @match       https://*.donmai.us/uploads/*
 // @exclude     https://*.donmai.us/uploads/
+// @match       https://*.donmai.us/posts/*
 // @grant       none
-// @version     1.1.1
+// @version     1.1.2
 // @author      -
 // @description 14/03/2023 21:41:21
 // ==/UserScript==
 
-Alpine.store("wikiTags", { loading: false });
+Alpine.store("wikiTags", { loading: false});
 
 Danbooru.WikiPage = {
   async update_wiki_page(event) {
@@ -24,6 +25,7 @@ Danbooru.WikiPage = {
 
     if (current_tag) {
       Alpine.store("wikiTags").currentTag = current_tag;
+      Danbooru.WikiPage.set_wiki_page(current_tag);
     }
   },
 
@@ -31,8 +33,8 @@ Danbooru.WikiPage = {
     Alpine.store("wikiTags").currentTag = tag;
     Alpine.store("wikiTags").loading = true;
     let ret = await $.get(`/wiki_pages/${tag}.json`)
-        .then((e) => $.post("/dtext_preview", { body: e.body }))
-        .then((dtext) => $("#wiki-page-body").html(dtext))
+        .then((e) => $.post("/dtext_preview", { body: e.body, media_embeds: true }))
+        .then((dtext) => $("#wiki-page-body").html(dtext).find("img").css("max-width", "100%").removeAttr("width").removeAttr("height"))
         .catch((e) => $("#wiki-page-body").html("No wiki page!"));
     Alpine.store("wikiTags").loading = false;
 
@@ -49,6 +51,7 @@ Alpine.data("wikiTags", () => ({
   collapsed: true,
 
   init() {
+    console.log("init");
       this.$watch("$store.wikiTags.currentTag", (tag) => {
       if (!tag) return;
 
@@ -61,12 +64,15 @@ Alpine.data("wikiTags", () => ({
   },
 
   toggle(event) {
+    console.log(event);
     this.collapsed = !this.collapsed;
 
     if (!this.collapsed) {
       Danbooru.WikiPage.update_wiki_page(event);
     }
-  }
+  },
+
+  encode: encodeURIComponent,
 }));
 
 $(`
@@ -74,26 +80,26 @@ $(`
   <div class="wiki-page-header flex justify-between cursor-pointer select-none" x-on:click="toggle($event)">
     <h6 class="inline-flex gap-1 items-center ">
       <svg class="icon svg-icon spinner-icon animate-spin text-muted align-middle invisible" viewBox="0 0 512 512" x-bind:class="{ invisible: !$store.wikiTags.loading }">
-        <use fill="currentColor" href="/packs/static/images/icons-00aefbd7f752f10ede25.svg#spinner"></use>
+        <use fill="currentColor" href="/packs/static/icons-0757961b5dd359777160.svg#spinner"></use>
       </svg>
 
       Wiki:
       <a class="wiki-page-current-tag"
          x-on:click.stop="Danbooru.WikiPage.update_wiki_page($event)"
          x-ref="currentTag"
-         x-bind:href="'/posts?tags=' + encodeURIComponent($store.wikiTags.currentTag)">
+         x-bind:href="'/posts?tags=' + encode($store.wikiTags.currentTag)">
       </a>
     </h6>
 
     <span>
-      <a href="javascript:void(0)" class="inline-block align-top w-4" x-show="collapsed">
+      <a href="#" x-on:click.prevent="console.log($root)" class="inline-block align-top w-4" x-show="collapsed">
         <svg class="icon svg-icon chevron-down-icon rotate-180" viewBox="0 0 448 512">
-          <use fill="currentColor" href="/packs/static/images/icons-00aefbd7f752f10ede25.svg#chevron-down"></use>
+          <use fill="currentColor" href="/packs/static/icons-0757961b5dd359777160.svg#chevron-down"></use>
         </svg>
       </a>
-      <a href="javascript:void(0)" class="inline-block align-top w-4" x-show="!collapsed" style="display: none;">
+      <a href="#" x-on:click.prevent="console.log($root)" class="inline-block align-top w-4" x-show="!collapsed" style="display: none;">
         <svg class="icon svg-icon chevron-down-icon" viewBox="0 0 448 512">
-          <use fill="currentColor" href="/packs/static/images/icons-00aefbd7f752f10ede25.svg#chevron-down"></use>
+          <use fill="currentColor" href="/packs/static/icons-0757961b5dd359777160.svg#chevron-down"></use>
         </svg>
       </a>
     </span>
@@ -108,8 +114,8 @@ $(`
 `).insertAfter("div.card:nth-child(1)");
 
 $(() => {
-  $("#post_tag_string").on("input.danbooru.relatedTags", Danbooru.WikiPage.update_current_tag);
-  $("#post_tag_string").on("click.danbooru.relatedTags", Danbooru.WikiPage.update_current_tag);
+  $(document).on("input.danbooru.relatedTags", "#post_tag_string", Danbooru.WikiPage.update_current_tag);
+  $(document).on("click.danbooru.relatedTags", "#post_tag_string", Danbooru.WikiPage.update_current_tag);
   $(document).on("click.danbooru.relatedTags", "#wiki-page-body a.dtext-wiki-link", Danbooru.WikiPage.navigate);
   Danbooru.WikiPage.update_current_tag();
 });
