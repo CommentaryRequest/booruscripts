@@ -5,7 +5,7 @@
 // @exclude     https://*.donmai.us/uploads/
 // @match       https://*.donmai.us/posts/*
 // @grant       none
-// @version     1.1.3
+// @version     1.1.4
 // @author      -
 // @downloadURL https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
 // @updateURL   https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
@@ -117,7 +117,6 @@ $(`
 `).insertAfter("div.card:nth-child(1)");
 
 $(() => {
-  $(document).on("input.danbooru.relatedTags", ".tag-editor textarea", Danbooru.WikiPage.update_current_tag);
   $(document).on("click.danbooru.relatedTags", ".tag-editor textarea", Danbooru.WikiPage.update_current_tag);
   $(document).on("click.danbooru.relatedTags", "#wiki-page-body a.dtext-wiki-link", Danbooru.WikiPage.navigate);
   Danbooru.WikiPage.update_current_tag();
