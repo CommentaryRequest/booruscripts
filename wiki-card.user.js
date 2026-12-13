@@ -5,8 +5,10 @@
 // @exclude     https://*.donmai.us/uploads/
 // @match       https://*.donmai.us/posts/*
 // @grant       none
-// @version     1.1.2
+// @version     1.1.3
 // @author      -
+// @downloadURL https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
+// @updateURL   https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
 // @description 14/03/2023 21:41:21
 // ==/UserScript==
 
@@ -16,12 +18,13 @@ Danbooru.WikiPage = {
   async update_wiki_page(event) {
     if (event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
-      await Danbooru.WikiPage.set_wiki_page(Danbooru.RelatedTag.current_tag().trim());
+      await Danbooru.WikiPage.set_wiki_page(Danbooru.TagEditor.find().currentTag.trim());
     }
   },
 
   update_current_tag() {
-    let current_tag = Danbooru.RelatedTag.current_tag().trim();
+    console.log("update");
+    let current_tag = Danbooru.TagEditor.find().currentTag.trim();
 
     if (current_tag) {
       Alpine.store("wikiTags").currentTag = current_tag;
@@ -114,9 +117,8 @@ $(`
 `).insertAfter("div.card:nth-child(1)");
 
 $(() => {
-  $(document).on("input.danbooru.relatedTags", "#post_tag_string", Danbooru.WikiPage.update_current_tag);
-  $(document).on("click.danbooru.relatedTags", "#post_tag_string", Danbooru.WikiPage.update_current_tag);
+  $(document).on("input.danbooru.relatedTags", ".tag-editor textarea", Danbooru.WikiPage.update_current_tag);
+  $(document).on("click.danbooru.relatedTags", ".tag-editor textarea", Danbooru.WikiPage.update_current_tag);
   $(document).on("click.danbooru.relatedTags", "#wiki-page-body a.dtext-wiki-link", Danbooru.WikiPage.navigate);
   Danbooru.WikiPage.update_current_tag();
 });
-
