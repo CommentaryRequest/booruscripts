@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         tag timer
 // @namespace    Daniel Booru
-// @version      1.1.1
+// @version      1.1.2
 // @description  See how fast you tag your danbooru uploads!
 // @author       Commentary Request
 // @match        *://danbooru.donmai.us/uploads/*
@@ -44,7 +44,7 @@
 // ===================================================
 
 const TAG_FIELD = document.querySelector("#post_tag_string");
-const TAG_COUNT = document.querySelector("span.text-muted[data-for='#post_tag_string'] .tag-count");
+const TAG_COUNT = document.querySelector("span.text-muted[x-text='editor.tagCountText']");
 const UPLOAD_FORM = document.querySelector("#form");
 const POST_MEDIA_ASSET_LINK = document.querySelector("#post-info-size a:last-child");
 const IMAGE_CONTAINER = document.querySelector("section.image-container");
@@ -148,8 +148,9 @@ const MODAL_LAYOUT = `
 // ===================================================
 
 const CSS = `
-#tag-timer-display {
-  margin-right: 1em;
+#tag-timer-container {
+  text-align: right;
+  width: 85%;
 }
 
 #tag-timer-tps {
@@ -638,6 +639,7 @@ class ResultsStorage
 // Globals
 // ===================================================
 
+let gTimerContainer = null;
 let gTimerDisplay = null;
 let gTPSDisplay = null;
 let gModal = null;
@@ -692,13 +694,19 @@ function buildUploadUI()
 {
     dlog("Building upload page UI");
 
+    gTimerContainer = document.createElement("div");
+    gTimerContainer.id = "tag-timer-container";
+    gTimerContainer.classList.add("text-muted", "text-sm");
+    TAG_COUNT.before(gTimerContainer);
+
     gTimerDisplay = document.createElement("span");
     gTimerDisplay.innerText = "waiting for input";
     gTimerDisplay.id = "tag-timer-display";
-    TAG_COUNT.before(gTimerDisplay);
+    gTimerContainer.appendChild(gTimerDisplay);
 
     gTPSDisplay = document.createElement("span");
     gTPSDisplay.id = "tag-timer-tps";
+
     gTimerDisplay.before(gTPSDisplay);
 }
 
