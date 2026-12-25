@@ -5,14 +5,14 @@
 // @exclude     https://*.donmai.us/uploads/
 // @match       https://*.donmai.us/posts/*
 // @grant       none
-// @version     1.1.4
+// @version     1.1.5
 // @author      -
 // @downloadURL https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
 // @updateURL   https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/wiki-card.user.js
 // @description 14/03/2023 21:41:21
 // ==/UserScript==
 
-Alpine.store("wikiTags", { loading: false});
+Alpine.store("wikiTags", { loading: false });
 
 Danbooru.WikiPage = {
   async update_wiki_page(event) {
@@ -62,7 +62,7 @@ Alpine.data("wikiTags", () => ({
         decodeURIComponent(tag.replaceAll("_", " "));
 
       this.$refs.currentTag.href =
-        "/posts?tags=" + encodeURIComponent(tag);
+        "/wiki_pages/" + encodeURIComponent(tag);
     });
   },
 
@@ -90,7 +90,7 @@ $(`
       <a class="wiki-page-current-tag"
          x-on:click.stop="Danbooru.WikiPage.update_wiki_page($event)"
          x-ref="currentTag"
-         x-bind:href="'/posts?tags=' + encode($store.wikiTags.currentTag)">
+         x-bind:href="'/wiki_pages/' + encode($store.wikiTags.currentTag)">
       </a>
     </h6>
 
