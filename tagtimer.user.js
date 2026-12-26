@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         tag timer
 // @namespace    Daniel Booru
-// @version      1.1.2
+// @version      1.1.3
 // @description  See how fast you tag your danbooru uploads!
 // @author       Commentary Request
 // @match        *://danbooru.donmai.us/uploads/*
@@ -1100,17 +1100,22 @@ async function mainProfilePage()
 
 GM_addStyle(CSS);
 
-// Branching based on the current page.
+async function main()
+{
+    // Branching based on the current page.
 
-if (document.querySelector(".upload-form")) { // Upload page
-    dlog("Upload page detected");
-    mainUploadPage();
-} else if (document.location.pathname.startsWith("/posts/") && document.querySelector("#image")) { // Post page
-    dlog("Posts page detected");
-    await mainPostPage();
-} else if ((document.location.pathname.startsWith("/profile") || document.location.pathname.startsWith("/users/")) && isOwnProfilePage()) { // Profile page
-    dlog("Own profile page detected");
-    await mainProfilePage();
-} else {
-    dlog(`Unknown page (pathname=${document.location.pathname})`);
+    if (document.querySelector(".upload-form")) { // Upload page
+        dlog("Upload page detected");
+        mainUploadPage();
+    } else if (document.location.pathname.startsWith("/posts/") && document.querySelector("#image")) { // Post page
+        dlog("Posts page detected");
+        await mainPostPage();
+    } else if ((document.location.pathname.startsWith("/profile") || document.location.pathname.startsWith("/users/")) && isOwnProfilePage()) { // Profile page
+        dlog("Own profile page detected");
+        await mainProfilePage();
+    } else {
+        dlog(`Unknown page (pathname=${document.location.pathname})`);
+    }
 }
+
+main();
