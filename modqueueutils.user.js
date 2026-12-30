@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         mod queue utils
 // @namespace    http://tampermonkey.net/
-// @version      23
+// @version      24
 // @description  in the modqueue
 // @author       commentar reqeust
 // @match        *://*.donmai.us/modqueue*
@@ -74,7 +74,9 @@ function safeQueueLink()
 function resetButton(button)
 {
     button.removeAttribute("disabled");
-    button.innerText = "Check";
+    if (button.innerText == "oke wait") {
+        button.innerText = "Check";
+    }
 }
 
 function handleError(xhr, status, error)
@@ -83,7 +85,7 @@ function handleError(xhr, status, error)
     Danbooru.error("Network error");
 }
 
-function checkPost(resp, approveButton)
+function checkPost(resp, approveButton, checkButton)
 {
     let aiGen = 0;
     let aiAssist = 0;
@@ -103,10 +105,13 @@ function checkPost(resp, approveButton)
 
     if (aiGen) {
         Danbooru.error(`AI-generated found! (${aiGen}/${total})`);
+        checkButton.innerText = "AI-gen?";
     } else if (aiAssist) {
         Danbooru.error(`AI-assisted found! (${aiAssist}/${total})`);
+        checkButton.innerText = "AI-assist?";
     } else if (!hasActive) {
         Danbooru.error("No active posts. Check artist profile.");
+        checkButton.innerText = "No Active";
     } else {
         Danbooru.notice("ok");
     }
@@ -116,7 +121,7 @@ function checkPost(resp, approveButton)
     }
 }
 
-function clickCheck(e, postId, approveButton)
+function clickCheck(e, postId, approveButton, checkButton)
 {
     e.target.setAttribute("disabled", "disabled");
     e.target.innerText = "oke wait";
@@ -135,7 +140,7 @@ function clickCheck(e, postId, approveButton)
                 url: `/posts.json?tags=${arttag}`,
                 method: "GET",
                 success: resp => {
-                    checkPost(resp, approveButton);
+                    checkPost(resp, approveButton, checkButton);
                     resetButton(e.target);
                 },
                 error: (xhr, status, error) => {
@@ -156,7 +161,7 @@ function addCheckButton(container, postId)
     const button = document.createElement("a");
     button.classList.add("button-primary", "button-xs");
     button.innerText = "Check";
-    button.addEventListener("click", e => clickCheck(e, postId, container.children[0]));
+    button.addEventListener("click", e => clickCheck(e, postId, container.children[0], button));
     container.appendChild(button);
 }
 
