@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         Keyboard Modqueue
 // @namespace    http://tampermonkey.net/
-// @version      3
+// @version      4
 // @description  Adds an entirely keyboard-based input to the moderation queue.
 // @author       commentary request
-// @match        *://127.0.0.1:3000/modqueue*
+// @match        *://17.0.0.1:3000/modqueue*
 // @match        *://*.donmai.us/modqueue*
 // @updateURL    https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/keyboardmodqueue.user.js
 // @downloadURL  https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/keyboardmodqueue.user.js
@@ -24,6 +24,7 @@ const KEY_CURSOR_LEFT = "a";
 const KEY_CURSOR_RIGHT = "d";
 const KEY_APPROVE = "k";
 const KEY_SKIP = "l";
+const KEY_SKIPALL = "L";
 const KEY_REJECT = "i";
 const KEY_REJECT_PQ = "1";
 const KEY_REJECT_BR = "2";
@@ -257,6 +258,26 @@ function approveSelected()
     updateCursor();
 }
 
+// shamelessly stolen from https://github.com/HyphenSam/Danbooru-Userscripts/blob/master/skip_all_modqueue_modified.user.js
+async function skipAll()
+{
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const skipButtons = Array.from(document.querySelectorAll(".button-primary.button-xs"))
+            .filter(el => el.textContent.trim() === "Skip");
+    for (const el of skipButtons) {
+        el.click();
+        // 50ms delay between clicks to prevent request flooding
+        await sleep(50);
+    }
+}
+
+function confirmSkipAll()
+{
+    if (confirm("Skip all posts on this page?")) {
+        skipAll();
+    }
+}
+
 function checkSelected()
 {
     const checkButton = getCheckButton();
@@ -407,6 +428,9 @@ function handleKeyAction(key)
             break;
         case KEY_SKIP:
             skipSelected();
+            break;
+        case KEY_SKIPALL:
+            confirmSkipAll();
             break;
         case KEY_APPROVE:
             confirmApprove();
