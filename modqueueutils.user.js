@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         mod queue utils
 // @namespace    http://tampermonkey.net/
-// @version      24
+// @version      25
 // @description  in the modqueue
 // @author       commentar reqeust
 // @match        *://*.donmai.us/modqueue*
@@ -121,39 +121,35 @@ function checkPost(resp, approveButton, checkButton)
     }
 }
 
-function clickCheck(e, postId, approveButton, checkButton)
+async function clickCheck(e, postId, approveButton, checkButton)
 {
-    e.target.setAttribute("disabled", "disabled");
-    e.target.innerText = "oke wait";
+    const button = e.currentTarget;
+    button.setAttribute("disabled", "disabled");
+    button.innerText = "oke wait";
 
-    $.ajax({
-        url: `/posts/${postId}.json`,
-        method: "GET",
-        success: resp => {
-            const arttag = resp.tag_string_artist;
-            if (!arttag) {
-                Danbooru.error("No artist tag!");
-                resetButton(e.target);
-                return;
-            }
-            $.ajax({
-                url: `/posts.json?tags=${arttag}`,
-                method: "GET",
-                success: resp => {
-                    checkPost(resp, approveButton, checkButton);
-                    resetButton(e.target);
-                },
-                error: (xhr, status, error) => {
-                    handleError(xhr, status, error);
-                    resetButton(e.target);
-                }
-            });
-        },
-        error: (xhr, status, error) => {
-            handleError(xhr, status, error);
-            resetButton(e.target);
+    try {
+        const response = await fetch(`/posts/${postId}.json`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const post = await response.json();
+        const arttag = post.tag_string_artist;
+
+        if (!arttag) {
+            Danbooru.error("No artist tag!");
+            return;
         }
-    });
+
+        const params = new URLSearchParams({ tags: arttag });
+        const artistResponse = await fetch(`/posts.json?${params}`);
+        if (!artistResponse.ok) throw new Error(`HTTP ${artistResponse.status}`);
+
+        const posts = await artistResponse.json();
+        checkPost(posts, approveButton, checkButton);
+    } catch (error) {
+        handleError(error);
+    } finally {
+        resetButton(button);
+    }
 }
 
 function addCheckButton(container, postId)
