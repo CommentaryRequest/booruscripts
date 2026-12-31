@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         mod queue utils
 // @namespace    http://tampermonkey.net/
-// @version      25
+// @version      26
 // @description  in the modqueue
 // @author       commentar reqeust
 // @match        *://*.donmai.us/modqueue*
@@ -13,7 +13,7 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=donmai.us
 // @updateURL    https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/modqueueutils.user.js
 // @downloadURL  https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/modqueueutils.user.js
-// @grant        none
+// @grant        unsafeWindow
 // ==/UserScript==
 
 /* globals
@@ -82,7 +82,7 @@ function resetButton(button)
 function handleError(xhr, status, error)
 {
     console.error(xhr, status, error);
-    Danbooru.error("Network error");
+    unsafeWindow.Danbooru.error("Network error");
 }
 
 function checkPost(resp, approveButton, checkButton)
@@ -104,16 +104,16 @@ function checkPost(resp, approveButton, checkButton)
     }
 
     if (aiGen) {
-        Danbooru.error(`AI-generated found! (${aiGen}/${total})`);
+        unsafeWindow.Danbooru.error(`AI-generated found! (${aiGen}/${total})`);
         checkButton.innerText = "AI-gen?";
     } else if (aiAssist) {
-        Danbooru.error(`AI-assisted found! (${aiAssist}/${total})`);
+        unsafeWindow.Danbooru.error(`AI-assisted found! (${aiAssist}/${total})`);
         checkButton.innerText = "AI-assist?";
     } else if (!hasActive) {
-        Danbooru.error("No active posts. Check artist profile.");
+        unsafeWindow.Danbooru.error("No active posts. Check artist profile.");
         checkButton.innerText = "No Active";
     } else {
-        Danbooru.notice("ok");
+        unsafeWindow.Danbooru.notice("ok");
     }
 
     if (aiGen || aiAssist || !hasActive) {
@@ -128,19 +128,19 @@ async function clickCheck(e, postId, approveButton, checkButton)
     button.innerText = "oke wait";
 
     try {
-        const response = await fetch(`/posts/${postId}.json`);
+        const response = await fetch(new URL(`/posts/${postId}.json`, document.URL));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const post = await response.json();
         const arttag = post.tag_string_artist;
 
         if (!arttag) {
-            Danbooru.error("No artist tag!");
+            unsafeWindow.Danbooru.error("No artist tag!");
             return;
         }
 
         const params = new URLSearchParams({ tags: arttag });
-        const artistResponse = await fetch(`/posts.json?${params}`);
+        const artistResponse = await fetch(new URL(`/posts.json?${params}`, document.URL));
         if (!artistResponse.ok) throw new Error(`HTTP ${artistResponse.status}`);
 
         const posts = await artistResponse.json();
@@ -253,7 +253,7 @@ function totalCount()
 function searchShortcut()
 {
     document.querySelector("#search_tags").dataset.shortcut = "q";
-    Danbooru.Shortcuts.initialize();
+    unsafeWindow.Danbooru.Shortcuts.initialize();
 }
 
 //////////////////////////////////////////////////
@@ -263,7 +263,7 @@ function searchShortcut()
 function modqueueShortcut()
 {
     document.querySelector("#subnav-modqueue").dataset.shortcut = "m";
-    Danbooru.Shortcuts.initialize();
+    unsafeWindow.Danbooru.Shortcuts.initialize();
 }
 
 //////////////////////////////////////////////////
