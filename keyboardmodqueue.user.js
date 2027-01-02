@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Keyboard Modqueue
 // @namespace    http://tampermonkey.net/
-// @version      4
+// @version      5
 // @description  Adds an entirely keyboard-based input to the moderation queue.
 // @author       commentary request
 // @match        *://17.0.0.1:3000/modqueue*
@@ -9,7 +9,7 @@
 // @updateURL    https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/keyboardmodqueue.user.js
 // @downloadURL  https://github.com/CommentaryRequest/booruscripts/raw/refs/heads/main/keyboardmodqueue.user.js
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=donmai.us
-// @grant        GM_addStyle
+// @grant        none
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -469,6 +469,13 @@ function handleKey(event)
 // Initialization
 /////////////////////////////////////////////////////////////
 
+function addCSS()
+{
+		const style = document.createElement("style");
+		style.textContent = CSS;
+		document.head.appendChild(style);
+}
+
 function unbindShortcuts()
 {
     // Unbind pagination shortcuts. They interfere with A/D keys.
@@ -519,7 +526,7 @@ function initPreviewIframe()
 (function()
 {
     'use strict';
-    GM_addStyle(CSS);
+  	addCSS();
     unbindShortcuts();
     initKeyboard();
     initBlacklistEvent();
